@@ -1,0 +1,24 @@
+# Platform
+ro.board.platform=mt6765
+ro.hardware=mt6765
+ro.hardware.egl=meow
+ro.hardware.hwcomposer=mtk_common
+ro.opengles.version=196610
+
+# Camera (HI5021Q + MTK ISP)
+ro.vendor.mtk_camera_app_version=3
+ro.vendor.camera3.zsl.default=260
+ro.vendor.camera.isp.support.colorspace=0
+vendor.camera.mdp.cz.enable=1
+vendor.camera.mdp.dre.enable=0
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.imgo=7
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.imgo=6
+persist.vendor.camera3.pipeline.bufnum.base.imgo=4
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.rrzo=7
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.rrzo=6
+persist.vendor.camera3.pipeline.bufnum.base.rrzo=4
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.lcso=7
+
+# USB
+vendor.usb.controller=musb-hdrc
+sys.usb.controller=musb-hdrc
