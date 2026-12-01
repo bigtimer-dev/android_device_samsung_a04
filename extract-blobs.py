@@ -35,9 +35,12 @@ EXCLUDE_PATTERNS = [
     r"^vendor/overlay(/|$)",
     r"^vendor/app(/|$)",
     r"^vendor/res(/|$)",
-    # Samsung Knox / KG / Vaultkeeper / Engmode / Face biometric bloat
+    # Samsung Knox / KG / Vaultkeeper / Engmode daemon / Face biometric bloat
+    # (keep libengmode_client.so — required by Samsung RIL libsec-ril.so)
     r"vaultkeeper",
-    r"engmode",
+    r"^vendor/(bin|etc/init)/.*engmode",
+    r"engmode_manifest\.xml$",
+    r"libengmode_server\.so$",
     r"tlc\.kg",
     r"biometrics\.face",
     r"^vendor/apex/com\.samsung\.android\.biometrics\.face",
@@ -74,6 +77,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="/home/bigtimer-dev/Work/a04-rom/extract",
                     help="Extracted stock partition root containing vendor/ and odm/")
+    ap.add_argument("--vndk31", default="/home/bigtimer-dev/Work/a04-lineage/vndk31-extract",
+                    help="Extracted stock com.android.vndk.v31.apex root containing lib/ and lib64/")
     ap.add_argument("--device-dir", default="/home/bigtimer-dev/Work/a04-lineage/device/samsung/a04")
     ap.add_argument("--vendor-dir", default="/home/bigtimer-dev/Work/a04-lineage/vendor/samsung/a04")
     args = ap.parse_args()
@@ -132,6 +137,129 @@ def main():
                     if new_txt != txt:
                         dst_f.write_text(new_txt)
                 kept_files.append(rel)
+
+    # Bundle stock VNDK v31 shared libraries required by SDK 31 vendor HALs on Android 15
+    # (Android 15 removed com.android.vndk.v31 APEX from /system_ext/apex).
+    # Only include libs not already provided by stock vendor or AOSP vendor build.
+    VNDK31_BOTH = [
+        "android.hardware.authsecret-V1-ndk_platform.so",
+        "android.hardware.common-V2-ndk_platform.so",
+        "android.hardware.common.fmq-V1-ndk_platform.so",
+        "android.hardware.configstore-utils.so",
+        "android.hardware.configstore@1.0.so",
+        "android.hardware.configstore@1.1.so",
+        "android.hardware.confirmationui-support-lib.so",
+        "android.hardware.gnss-V1-ndk_platform.so",
+        "android.hardware.graphics.common-V2-ndk_platform.so",
+        "android.hardware.health.storage-V1-ndk_platform.so",
+        "android.hardware.identity-V3-ndk_platform.so",
+        "android.hardware.keymaster-V3-ndk_platform.so",
+        "android.hardware.light-V1-ndk_platform.so",
+        "android.hardware.memtrack-V1-ndk_platform.so",
+        "android.hardware.oemlock-V1-ndk_platform.so",
+        "android.hardware.power-V2-ndk_platform.so",
+        "android.hardware.power.stats-V1-ndk_platform.so",
+        "android.hardware.rebootescrow-V1-ndk_platform.so",
+        "android.hardware.renderscript@1.0.so",
+        "android.hardware.security.keymint-V1-ndk_platform.so",
+        "android.hardware.security.secureclock-V1-ndk_platform.so",
+        "android.hardware.security.sharedsecret-V1-ndk_platform.so",
+        "android.hardware.soundtrigger@2.0-core.so",
+        "android.hardware.soundtrigger@2.0.so",
+        "android.hardware.vibrator-V2-ndk_platform.so",
+        "android.hardware.weaver-V1-ndk_platform.so",
+        "android.system.keystore2-V1-ndk_platform.so",
+        "android.system.suspend@1.0.so",
+        "libRSCpuRef.so",
+        "libRSDriver.so",
+        "libRS_internal.so",
+        "libaudioroute.so",
+        "libbacktrace.so",
+        "libbcinfo.so",
+        "libblas.so",
+        "libbufferqueueconverter.so",
+        "libcn-cbor.so",
+        "libcompiler_rt.so",
+        "libcrypto_utils.so",
+        "libcurl.so",
+        "libdiskconfig.so",
+        "libdumpstateutil.so",
+        "libevent.so",
+        "libexif.so",
+        "libexpat.so",
+        "libgatekeeper.so",
+        "libgui.so",
+        "libhidlallocatorutils.so",
+        "libjpeg.so",
+        "libjsoncpp.so",
+        "libldacBT_abr.so",
+        "libldacBT_enc.so",
+        "liblz4.so",
+        "liblzma.so",
+        "libmedia_omx.so",
+        "libmemtrack.so",
+        "libnetutils.so",
+        "libpcre2.so",
+        "libpiex.so",
+        "libpng.so",
+        "libpower.so",
+        "libradio_metadata.so",
+        "libsqlite.so",
+        "libstagefright_bufferpool@2.0.so",
+        "libstagefright_omx.so",
+        "libstagefright_omx_utils.so",
+        "libstagefright_xmlparser.so",
+        "libsysutils.so",
+        "libunwindstack.so",
+        "libusbhost.so",
+        "libutilscallstack.so",
+        "libwifi-system-iface.so",
+        "libyuv.so",
+    ]
+    VNDK31_32_ONLY = [
+        "libnl.so",
+        "libprocinfo.so",
+        "libssl.so",
+        "libziparchive.so",
+    ]
+    SYS_SHIMS_BOTH = [
+        "libselinux.so",
+        "libpackagelistparser.so",
+        "libft2.so",
+    ]
+    vndk_root = Path(args.vndk31).resolve()
+    kept_set = set(kept_files)
+    vndk_added = 0
+    for libdir, names in [
+        ("lib", VNDK31_BOTH + VNDK31_32_ONLY),
+        ("lib64", VNDK31_BOTH),
+    ]:
+        for name in names:
+            rel = f"vendor/{libdir}/{name}"
+            if rel in kept_set:
+                continue
+            src_f = vndk_root / libdir / name
+            if src_f.exists():
+                dst_f = prop_root / rel
+                dst_f.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_f, dst_f, follow_symlinks=True)
+                kept_files.append(rel)
+                kept_set.add(rel)
+                vndk_added += 1
+    for libdir in ("lib", "lib64"):
+        for name in SYS_SHIMS_BOTH:
+            rel = f"vendor/{libdir}/{name}"
+            if rel in kept_set:
+                continue
+            src_f = src_root / "system" / "system" / libdir / name
+            if src_f.exists():
+                dst_f = prop_root / rel
+                dst_f.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_f, dst_f, follow_symlinks=True)
+                kept_files.append(rel)
+                kept_set.add(rel)
+                vndk_added += 1
+    print(f"[INFO] Bundled {vndk_added} VNDK-31/compat shared libraries into vendor/lib{{,64}}")
 
     # Prebuilt vendor HAL binaries that must override/shadow AOSP default HAL modules
     # so Kati/Soong does not drag in AOSP's conflicting VINTF fragments.
