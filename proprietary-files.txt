@@ -2918,9 +2918,12 @@ vendor/lib64/libusbhost.so
 vendor/lib64/libutilscallstack.so
 vendor/lib64/libwifi-system-iface.so
 vendor/lib64/libyuv.so
-vendor/lib/libselinux.so
 vendor/lib/libpackagelistparser.so
-vendor/lib/libft2.so
-vendor/lib64/libselinux.so
 vendor/lib64/libpackagelistparser.so
-vendor/lib64/libft2.so
+vendor/lib64/libcrypt1.so
+vendor/lib64/libss1.so
+vendor/lib/libba31.so
+vendor/lib64/libba31.so
+vendor/lib/libsensorndkbridg1.so
+vendor/lib64/libsensorndkbridg1.so
+vendor/lib64/libcodec2_vn31.so

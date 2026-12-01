@@ -223,9 +223,7 @@ def main():
         "libziparchive.so",
     ]
     SYS_SHIMS_BOTH = [
-        "libselinux.so",
         "libpackagelistparser.so",
-        "libft2.so",
     ]
     vndk_root = Path(args.vndk31).resolve()
     kept_set = set(kept_files)
@@ -259,10 +257,75 @@ def main():
                 kept_files.append(rel)
                 kept_set.add(rel)
                 vndk_added += 1
-    print(f"[INFO] Bundled {vndk_added} VNDK-31/compat shared libraries into vendor/lib{{,64}}")
+
+    # Side-by-side VNDK-31 ABI shims (avoid clobbering AOSP Android 15 libs needed by
+    # boringssl_self_test, vndservicemanager, etc., while giving stock SDK 31 HALs their
+    # exact ABI symbols: BoringSSL sk_*, android::base::Trim, convertToSensorEvent, C2Allocator).
+    def patch_elf_bytes(src_path: Path, dst_path: Path, replacements):
+        data = bytearray(src_path.read_bytes())
+        for old, new in replacements:
+            assert len(old) == len(new), f"Length mismatch: {old} vs {new}"
+            old_b, new_b = old.encode() + b"\x00", new.encode() + b"\x00"
+            if old_b in data:
+                data = data.replace(old_b, new_b)
+        dst_path.parent.mkdir(parents=True, exist_ok=True)
+        dst_path.write_bytes(data)
+
+    shim_specs = [
+        (vndk_root / "lib64/libcrypto.so", "vendor/lib64/libcrypt1.so", [("libcrypto.so", "libcrypt1.so")]),
+        (vndk_root / "lib64/libssl.so", "vendor/lib64/libss1.so", [("libssl.so", "libss1.so"), ("libcrypto.so", "libcrypt1.so")]),
+        (vndk_root / "lib/libbase.so", "vendor/lib/libba31.so", [("libbase.so", "libba31.so")]),
+        (vndk_root / "lib64/libbase.so", "vendor/lib64/libba31.so", [("libbase.so", "libba31.so")]),
+        (src_root / "vendor/lib/libsensorndkbridge.so", "vendor/lib/libsensorndkbridg1.so", [("libsensorndkbridge.so", "libsensorndkbridg1.so")]),
+        (src_root / "vendor/lib64/libsensorndkbridge.so", "vendor/lib64/libsensorndkbridg1.so", [("libsensorndkbridge.so", "libsensorndkbridg1.so")]),
+        (src_root / "vendor/lib64/libcodec2_vndk.so", "vendor/lib64/libcodec2_vn31.so", [("libcodec2_vndk.so", "libcodec2_vn31.so")]),
+    ]
+    for src_p, rel, reps in shim_specs:
+        if src_p.exists():
+            patch_elf_bytes(src_p, prop_root / rel, reps)
+            if rel not in kept_set:
+                kept_files.append(rel)
+                kept_set.add(rel)
+                vndk_added += 1
+
+    # Repoint verified stock SDK 31 callers to the side-by-side VNDK-31 shims
+    caller_patches = {
+        "vendor/bin/mtk_agpsd": [("libcrypto.so", "libcrypt1.so"), ("libssl.so", "libss1.so")],
+        "vendor/bin/hw/hostapd": [("libcrypto.so", "libcrypt1.so"), ("libssl.so", "libss1.so")],
+        "vendor/bin/hw/wpa_supplicant": [("libcrypto.so", "libcrypt1.so"), ("libssl.so", "libss1.so")],
+        "vendor/bin/hw/android.hardware.security.keymint-service": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libkeymint.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libpuresoftkeymasterdevice.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libkeymaster4_1support.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libkeymaster4support.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libkeymaster_portable.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libskeymint10device.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libskeymint_cli.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libwvhidl.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib64/libcurl.so": [("libcrypto.so", "libcrypt1.so"), ("libssl.so", "libss1.so")],
+        "vendor/lib64/mediadrm/libwvdrmengine.so": [("libcrypto.so", "libcrypt1.so")],
+        "vendor/lib/hw/android.hardware.health@2.0-impl-2.1-samsung.so": [("libbase.so", "libba31.so")],
+        "vendor/lib64/hw/android.hardware.health@2.0-impl-2.1-samsung.so": [("libbase.so", "libba31.so")],
+        "vendor/lib/libnvram.so": [("libbase.so", "libba31.so")],
+        "vendor/lib64/libnvram.so": [("libbase.so", "libba31.so")],
+        "vendor/lib/libsysenv.so": [("libbase.so", "libba31.so")],
+        "vendor/lib64/libsysenv.so": [("libbase.so", "libba31.so")],
+        "vendor/bin/dmabuf_dump": [("libbase.so", "libba31.so")],
+        "vendor/bin/mnld": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
+        "vendor/lib/libaalservice.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
+        "vendor/lib64/libaalservice.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
+        "vendor/lib64/libcam.utils.sensorprovider.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
+        "vendor/lib64/libSecC2ComponentStore.so": [("libcodec2_vndk.so", "libcodec2_vn31.so")],
+    }
+    for rel, reps in caller_patches.items():
+        p = prop_root / rel
+        if p.exists():
+            patch_elf_bytes(p, p, reps)
+
+    print(f"[INFO] Bundled {vndk_added} VNDK-31/compat shared libraries and shims into vendor/lib{{,64}}")
 
     # Prebuilt vendor HAL binaries that must override/shadow AOSP default HAL modules
-    # so Kati/Soong does not drag in AOSP's conflicting VINTF fragments.
+    # so Kati/Soong does not drag in AOSP's conflicting VINTF fragments or binaries.
     PREBUILT_BINARIES = {
         "vendor/bin/hw/android.hardware.security.keymint-service": {
             "name": "android.hardware.security.keymint-service",
@@ -277,6 +340,27 @@ def main():
             "arch": "32",
             "relative_install_path": "hw",
             "overrides": ["android.hardware.cas@1.2-service"],
+        },
+        "vendor/bin/hw/wpa_supplicant": {
+            "name": "wpa_supplicant",
+            "stem": "wpa_supplicant",
+            "arch": "64",
+            "relative_install_path": "hw",
+            "overrides": [],
+        },
+        "vendor/bin/hw/hostapd": {
+            "name": "hostapd",
+            "stem": "hostapd",
+            "arch": "64",
+            "relative_install_path": "hw",
+            "overrides": [],
+        },
+        "vendor/bin/hw/android.hardware.wifi@1.0-service-lazy": {
+            "name": "android.hardware.wifi@1.0-service-lazy",
+            "stem": "android.hardware.wifi@1.0-service-lazy",
+            "arch": "64",
+            "relative_install_path": "hw",
+            "overrides": [],
         },
     }
 

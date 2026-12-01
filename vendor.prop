@@ -133,3 +133,11 @@ persist.vendor.viwifi_support=1
 # USB
 vendor.usb.controller=musb-hdrc
 sys.usb.controller=musb-hdrc
+
+# Dalvik / ART heap (4 GB RAM — matches stock A045MUBSHEZH1)
+dalvik.vm.heapstartsize=8m
+dalvik.vm.heapgrowthlimit=256m
+dalvik.vm.heapsize=512m
+dalvik.vm.heaptargetutilization=0.75
+dalvik.vm.heapminfree=2m
+dalvik.vm.heapmaxfree=8m
