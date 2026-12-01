@@ -25,7 +25,6 @@ TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a53
 TARGET_BOARD_PLATFORM := mt6765
 TARGET_BOOTLOADER_BOARD_NAME := a04
 TARGET_NO_BOOTLOADER := true
-TARGET_USES_64_BIT_BINDER := true
 
 # Display (720x1600 HD+, 60Hz, waterdrop cutout, Chipone ICNL9911C)
 TARGET_SCREEN_DENSITY := 300
@@ -112,6 +111,7 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/mediatek/vintf/mediatek_framework_compatibility_matrix.xml
 
 # SELinux
+BOARD_MTK_SEPOLICY_IS_LEGACY := true
 include device/mediatek/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private

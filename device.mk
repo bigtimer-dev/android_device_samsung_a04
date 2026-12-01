@@ -27,10 +27,11 @@ PRODUCT_PACKAGES += \
     android.hardware.fastboot@1.0-impl-mock \
     fastbootd
 
-# Audio utility & submix
+# Audio utility & MediaTek telephony helper
 PRODUCT_PACKAGES += \
     audio.r_submix.default \
-    tinymix
+    tinymix \
+    MtkInCallService
 
 # VNDK / HIDL base libraries for vendor SDK 31 blobs
 PRODUCT_PACKAGES += \
