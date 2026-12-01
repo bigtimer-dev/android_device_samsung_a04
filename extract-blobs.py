@@ -44,6 +44,12 @@ EXCLUDE_PATTERNS = [
     # Standard AOSP vendor shell/utilities built natively by LineageOS
     r"^vendor/bin/(toybox_vendor|toolbox|sh|awk|dumpsys|logwrapper|vndservice|vndservicemanager|boringssl_self_test32|boringssl_self_test64|checkpoint_gc|iw|ip|iptables|ip6tables)$",
     r"^vendor/etc/init/(vndservicemanager|boringssl_self_test)\.rc$",
+    # Standard AOSP vendor shared libraries already built from source by LineageOS 22.2
+    r"^vendor/lib(64)?/(android\.hardware\.radio@1\.[01]|libbinderdebug|libeffects|libeffectsconfig|libnbaio_mono|librilutils)\.so$",
+    r"^vendor/lib(64)?/hw/(audio\.primary\.default|audio\.r_submix\.default|gralloc\.default|local_time\.default|power\.default|vibrator\.default)\.so$",
+    r"^vendor/lib(64)?/mediacas/libclearkeycasplugin\.so$",
+    r"^vendor/lib(64)?/mediadrm/libdrmclearkeyplugin\.so$",
+    r"^vendor/lib(64)?/soundfx/(libaudiopreprocessing|libbundlewrapper|libdownmix|libdynproc|libeffectproxy|libhapticgenerator|libldnhncr|libreverbwrapper|libvisualizer)\.so$",
     # Glob characters disallowed by Soong
     r"[\[\]\*\?\{\}]",
 ]
