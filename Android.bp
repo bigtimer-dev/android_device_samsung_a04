@@ -21,3 +21,20 @@ prebuilt_hidl_interfaces {
         "vendor.mediatek.hardware.mms@1.6::IMms",
     ],
 }
+
+// Same-length alias for libutils-v32.so (11 chars, matches libutils.so) so SDK 31
+// MediaTek camera & PQ blobs calling android::Thread::run() in constructors bypass
+// Android 15 libutils's incStrongRequireStrong() abort.
+install_symlink {
+    name: "libuti32_symlink64",
+    soc_specific: true,
+    installed_location: "lib64/libuti32.so",
+    symlink_target: "libutils-v32.so",
+}
+
+install_symlink {
+    name: "libuti32_symlink32",
+    soc_specific: true,
+    installed_location: "lib/libuti32.so",
+    symlink_target: "libutils-v32.so",
+}

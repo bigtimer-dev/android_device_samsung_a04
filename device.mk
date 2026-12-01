@@ -44,6 +44,8 @@ PRODUCT_PACKAGES += \
     libhwbinder \
     libhwbinder.vendor \
     libutils-v32 \
+    libuti32_symlink32 \
+    libuti32_symlink64 \
     vndservicemanager
 
 # Rootdir (custom fstab overriding stock + MTK musb_hdrc USB init)

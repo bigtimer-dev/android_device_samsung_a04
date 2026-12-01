@@ -1234,8 +1234,6 @@ vendor/etc/hyper/config_chipset.json
 vendor/etc/hyper/config_hyper_permission.json
 vendor/etc/hyper/config_model.json
 vendor/etc/hyper/config_vendor.json
-vendor/etc/init/aee_aedv.rc
-vendor/etc/init/aee_aedv64.rc
 vendor/etc/init/android.hardware.audio.service.mediatek.rc
 vendor/etc/init/android.hardware.bluetooth@1.1-service-mediatek.rc
 vendor/etc/init/android.hardware.cas@1.2-service-lazy.rc
@@ -1260,7 +1258,6 @@ vendor/etc/init/bootperf.rc
 vendor/etc/init/camerahalserver.rc
 vendor/etc/init/chipinfo_init.rc
 vendor/etc/init/dmc_core.rc
-vendor/etc/init/emservice.rc
 vendor/etc/init/factorybsp_service.rc
 vendor/etc/init/factorybsp_service_mtk.rc
 vendor/etc/init/fuelgauged_init.rc
@@ -1293,7 +1290,6 @@ vendor/etc/init/mtklog.rc
 vendor/etc/init/netdagent.rc
 vendor/etc/init/networksetting.rc
 vendor/etc/init/nvram_daemon.rc
-vendor/etc/init/samsung.software.media.c2@1.0-service.rc
 vendor/etc/init/teegris_v4.rc
 vendor/etc/init/tetheroffloadservice.rc
 vendor/etc/init/vendor.mediatek.hardware.aee@1.1-service.rc
@@ -1302,7 +1298,6 @@ vendor/etc/init/vendor.mediatek.hardware.mms@1.6-service.rc
 vendor/etc/init/vendor.mediatek.hardware.mtkpower@1.0-init.rc
 vendor/etc/init/vendor.mediatek.hardware.mtkpower@1.0-service.rc
 vendor/etc/init/vendor.mediatek.hardware.nvram@1.1-sevice.rc
-vendor/etc/init/vendor.mediatek.hardware.pq@2.2-service.rc
 vendor/etc/init/vendor.samsung.hardware.gnss@2.0-service.rc
 vendor/etc/init/vendor.samsung.hardware.miscpower@2.0-service.rc
 vendor/etc/init/vendor.samsung.hardware.security.drk@2.0-service.rc
@@ -1557,7 +1552,6 @@ vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.4-service.clearkey.xml
 vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.4-service.widevine.xml
 vendor/etc/vintf/manifest/manifest_hwcomposer.xml
 vendor/etc/vintf/manifest/power-default.xml
-vendor/etc/vintf/manifest/sec_c2_manifest_default0_1_2.xml
 vendor/etc/vintf/manifest/vendor.samsung.hardware.radio.exclude.mediatek.xml
 vendor/etc/vintf/manifest/vendor.samsung.hardware.radio.exclude_ship.mediatek.xml
 vendor/etc/vintf/manifest/vendor.samsung.hardware.radio_manifest_2_30.xml
@@ -2927,3 +2921,4 @@ vendor/lib64/libba31.so
 vendor/lib/libsensorndkbridg1.so
 vendor/lib64/libsensorndkbridg1.so
 vendor/lib64/libcodec2_vn31.so
+vendor/lib/libstagefright_foundati31.so

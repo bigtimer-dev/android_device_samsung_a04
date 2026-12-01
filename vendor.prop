@@ -11,11 +11,11 @@ ro.vendor.have_aeev_feature=1
 ro.vendor.mtk_config_max_dram_size=0x800000000
 
 # Graphics & Display (PowerVR GE8320 + MTK HWC 2.1 — SkiaGL required for GE8320)
-ro.hardware.egl=meow
+ro.hardware.egl=mtk
 ro.hardware.hwcomposer=mtk_common
 ro.vendor.composer_version=2.1
 ro.opengles.version=196610
-debug.renderengine.backend=skiagl
+debug.renderengine.backend=skiaglthreaded
 debug.sf.disable_backpressure=1
 ro.surface_flinger.enable_frame_rate_override=false
 ro.surface_flinger.has_HDR_display=false

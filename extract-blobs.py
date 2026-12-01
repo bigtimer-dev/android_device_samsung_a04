@@ -49,6 +49,10 @@ EXCLUDE_PATTERNS = [
     r"^vendor/bin/install-recovery\.sh$",
     # MTK factory/meta test-only init scripts (contain deprecated/non-AOSP keywords)
     r"^vendor/etc/init/hw/(factory|meta)_init.*\.rc$",
+    # Crash-looping / redundant vendor services disabled during bring-up
+    # (Samsung software C2 conflicts with AOSP media.swcodec; AEE/emservice/PQ not needed)
+    r"^vendor/etc/init/(aee_aedv|aee_aedv64|emservice|samsung\.software\.media\.c2@1\.0-service|vendor\.mediatek\.hardware\.pq@2\.2-service)\.rc$",
+    r"^vendor/etc/vintf/manifest/sec_c2_manifest_default0_1_2\.xml$",
     # Standard AOSP vendor shell/utilities built natively by LineageOS
     r"^vendor/bin/(toybox_vendor|toolbox|sh|awk|dumpsys|logwrapper|vndservice|vndservicemanager|boringssl_self_test32|boringssl_self_test64|checkpoint_gc|iw|ip|iptables|ip6tables)$",
     r"^vendor/etc/init/(vndservicemanager|boringssl_self_test)\.rc$",
@@ -265,7 +269,7 @@ def main():
         data = bytearray(src_path.read_bytes())
         for old, new in replacements:
             assert len(old) == len(new), f"Length mismatch: {old} vs {new}"
-            old_b, new_b = old.encode() + b"\x00", new.encode() + b"\x00"
+            old_b, new_b = b"\x00" + old.encode() + b"\x00", b"\x00" + new.encode() + b"\x00"
             if old_b in data:
                 data = data.replace(old_b, new_b)
         dst_path.parent.mkdir(parents=True, exist_ok=True)
@@ -279,6 +283,7 @@ def main():
         (src_root / "vendor/lib/libsensorndkbridge.so", "vendor/lib/libsensorndkbridg1.so", [("libsensorndkbridge.so", "libsensorndkbridg1.so")]),
         (src_root / "vendor/lib64/libsensorndkbridge.so", "vendor/lib64/libsensorndkbridg1.so", [("libsensorndkbridge.so", "libsensorndkbridg1.so")]),
         (src_root / "vendor/lib64/libcodec2_vndk.so", "vendor/lib64/libcodec2_vn31.so", [("libcodec2_vndk.so", "libcodec2_vn31.so")]),
+        (vndk_root / "lib/libstagefright_foundation.so", "vendor/lib/libstagefright_foundati31.so", [("libstagefright_foundation.so", "libstagefright_foundati31.so")]),
     ]
     for src_p, rel, reps in shim_specs:
         if src_p.exists():
@@ -312,10 +317,31 @@ def main():
         "vendor/lib64/libsysenv.so": [("libbase.so", "libba31.so")],
         "vendor/bin/dmabuf_dump": [("libbase.so", "libba31.so")],
         "vendor/bin/mnld": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
-        "vendor/lib/libaalservice.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
-        "vendor/lib64/libaalservice.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
-        "vendor/lib64/libcam.utils.sensorprovider.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so")],
+        "vendor/lib/libaalservice.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so"), ("libutils.so", "libuti32.so")],
+        "vendor/lib64/libaalservice.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so"), ("libutils.so", "libuti32.so")],
+        "vendor/lib64/libcam.utils.sensorprovider.so": [("libsensorndkbridge.so", "libsensorndkbridg1.so"), ("libutils.so", "libuti32.so")],
         "vendor/lib64/libSecC2ComponentStore.so": [("libcodec2_vndk.so", "libcodec2_vn31.so")],
+        # 32-bit OMX media.codec VNDK-31 stagefright_foundation shim (preserve AOSP libstagefright_foundation.so)
+        "vendor/lib/libstagefright_omx.so": [("libstagefright_foundation.so", "libstagefright_foundati31.so")],
+        "vendor/lib/libstagefright_softomx.so": [("libstagefright_foundation.so", "libstagefright_foundati31.so")],
+        "vendor/lib/libstagefright_softomx_plugin.so": [("libstagefright_foundation.so", "libstagefright_foundati31.so")],
+        # Repoint MTK camera & PQ/AAL binaries calling android::Thread::run() in constructors
+        # to libuti32.so (-> libutils-v32.so) to avoid Android 15 incStrongRequireStrong() SIGABRT.
+        "vendor/bin/hw/camerahalserver": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/hw/android.hardware.camera.provider@2.6-impl-mediatek.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam_device3_app.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam_device3_hal.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam_device3_utils.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam.featurepipe.capture.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam.featurepipe.depthmap.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam.featurepipe.streaming.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam_hwnode.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libmtkcam_hwutils.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libcam.hal3a.v3.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/libcam.iopipe.so": [("libutils.so", "libuti32.so")],
+        "vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service": [("libutils.so", "libuti32.so")],
+        "vendor/lib64/hw/vendor.mediatek.hardware.pq@2.11-impl.so": [("libutils.so", "libuti32.so")],
+        "vendor/lib/hw/vendor.mediatek.hardware.pq@2.11-impl.so": [("libutils.so", "libuti32.so")],
     }
     for rel, reps in caller_patches.items():
         p = prop_root / rel
