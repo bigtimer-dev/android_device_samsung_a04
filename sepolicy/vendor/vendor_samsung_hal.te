@@ -24,4 +24,5 @@ allow vendor_samsung_hal sysfs:file r_file_perms;
 
 get_prop(vendor_samsung_hal, hwservicemanager_prop)
 get_prop(vendor_samsung_hal, vendor_a04_bt_prop)
+get_prop(vendor_samsung_hal, vendor_a04_tee_prop)
 set_prop(vendor_samsung_hal, vendor_a04_radio_prop)

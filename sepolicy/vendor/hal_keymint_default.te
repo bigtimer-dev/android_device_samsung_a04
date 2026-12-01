@@ -5,5 +5,7 @@ allow hal_keymint_default efs_file:file r_file_perms;
 allow hal_keymint_default mnt_vendor_file:dir r_dir_perms;
 allow hal_keymint_default mnt_vendor_file:file r_file_perms;
 add_service(hal_keymint_default, vendor_seh_keymint_service)
+get_prop(hal_keymint_default, vendor_a04_tee_prop)
 
 allow hal_gatekeeper_default tee_device:chr_file { rw_file_perms map };
+get_prop(hal_gatekeeper_default, vendor_a04_tee_prop)
