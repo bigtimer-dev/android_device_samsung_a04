@@ -127,8 +127,8 @@ include device/mediatek/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 
-# Graphics / PowerVR GE8320
-TARGET_USES_VULKAN := true
+# Graphics / PowerVR GE8320 (HWUI must stay on OpenGL/SkiaGL, not Vulkan)
+TARGET_USES_VULKAN := false
 USE_OPENGL_RENDERER := true
 
 # Wi-Fi (MT6631 gen4m)

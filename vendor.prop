@@ -1,5 +1,4 @@
 # Platform & Init (CRITICAL: ro.vendor.rc unlocks init.modem.rc -> vold.post_fs_data_done)
-ro.board.platform=mt6765
 ro.hardware=mt6765
 ro.vendor.mediatek.platform=MT6765
 ro.vendor.rc=/vendor/etc/init/hw/
@@ -16,7 +15,6 @@ ro.hardware.egl=meow
 ro.hardware.hwcomposer=mtk_common
 ro.vendor.composer_version=2.1
 ro.opengles.version=196610
-ro.hwui.use_vulkan=false
 debug.renderengine.backend=skiagl
 debug.sf.disable_backpressure=1
 ro.surface_flinger.enable_frame_rate_override=false
@@ -24,8 +22,6 @@ ro.surface_flinger.has_HDR_display=false
 ro.surface_flinger.primary_display_orientation=ORIENTATION_0
 ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
-ro.sf.lcd_density=300
-ro.minui.pixel_format=RGBX_8888
 
 # MTK PQ / AAL
 ro.vendor.mtk_pq_support=2
