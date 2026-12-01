@@ -120,9 +120,13 @@ def main():
     # Partition files into:
     # 1. Shared libraries under vendor/lib[64]/.../*.so -> cc_prebuilt_library_shared in Android.bp
     # 2. Vendor kernel modules under vendor/lib/modules/*.ko -> BOARD_VENDOR_KERNEL_MODULES
-    # 3. Everything else -> PRODUCT_COPY_FILES in a04-vendor.mk
+    # 3. Vendor VINTF fragments under vendor/etc/vintf/manifest/*.xml -> vintf_fragment in Android.bp
+    # 4. ODM SKU VINTF manifests under odm/etc/vintf/manifest_*.xml -> ODM_MANIFEST_<SKU>_FILES
+    # 5. Everything else -> PRODUCT_COPY_FILES in a04-vendor.mk
     shared_libs = defaultdict(dict)  # (subdir, stem) -> {'32': rel, '64': rel}
     kernel_modules = []              # vendor/lib/modules/*.ko
+    vintf_fragments = []             # vendor/etc/vintf/manifest/*.xml
+    odm_vintf_skus = {}              # sku -> rel
     copy_files = []
 
     for rel in kept_files:
@@ -136,6 +140,11 @@ def main():
         elif re.match(r"^vendor/lib/modules/modules\.", rel):
             # Generated automatically by depmod via BOARD_VENDOR_KERNEL_MODULES
             excluded_count += 1
+        elif re.match(r"^vendor/etc/vintf/manifest/.+\.xml$", rel):
+            vintf_fragments.append(rel)
+        elif re.match(r"^odm/etc/vintf/manifest_([^/]+)\.xml$", rel):
+            sku = re.match(r"^odm/etc/vintf/manifest_([^/]+)\.xml$", rel).group(1)
+            odm_vintf_skus[sku] = rel
         else:
             copy_files.append(rel)
 
@@ -191,6 +200,20 @@ def main():
         bp_lines.append("}")
         bp_lines.append("")
 
+    for rel in sorted(vintf_fragments):
+        fname = os.path.basename(rel)
+        mod_name = sanitize_mod_name(f"a04_vintf_{fname}")
+        while mod_name in used_mod_names:
+            mod_name += "_dup"
+        used_mod_names.add(mod_name)
+        packages.append(mod_name)
+        bp_lines.append("vintf_fragment {")
+        bp_lines.append(f'    name: "{mod_name}",')
+        bp_lines.append(f'    src: "proprietary/{rel}",')
+        bp_lines.append("    soc_specific: true,")
+        bp_lines.append("}")
+        bp_lines.append("")
+
     (ven_dir / "Android.bp").write_text("\n".join(bp_lines))
 
     # Write proprietary-files.txt
@@ -230,11 +253,19 @@ def main():
     for i, rel in enumerate(sorted(kernel_modules)):
         cont = " \\" if i < len(kernel_modules) - 1 else ""
         bcv_lines.append(f"    vendor/samsung/a04/proprietary/{rel}{cont}")
+    if odm_vintf_skus:
+        bcv_lines.append("")
+        bcv_lines.append("ODM_MANIFEST_SKUS += " + " ".join(sorted(odm_vintf_skus)))
+        for sku in sorted(odm_vintf_skus):
+            bcv_lines.append(
+                f"ODM_MANIFEST_{sku.upper()}_FILES += vendor/samsung/a04/proprietary/{odm_vintf_skus[sku]}"
+            )
     (ven_dir / "BoardConfigVendor.mk").write_text("\n".join(bcv_lines) + "\n")
 
     print(
         f"[OK] Extracted {len(kept_files)} blobs (excluded {excluded_count}): "
-        f"{len(shared_libs)} cc_prebuilt_library_shared, {len(kernel_modules)} kernel modules, "
+        f"{len(shared_libs)} cc_prebuilt_library_shared, {len(vintf_fragments)} vintf_fragment, "
+        f"{len(odm_vintf_skus)} odm_vintf_skus, {len(kernel_modules)} kernel modules, "
         f"{len(copy_files)} PRODUCT_COPY_FILES -> {ven_dir}"
     )
 
