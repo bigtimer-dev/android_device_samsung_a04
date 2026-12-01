@@ -1,0 +1,2 @@
+# Custom sysfs types for SM-A045M
+type vendor_sysfs_gpu, fs_type, sysfs_type;

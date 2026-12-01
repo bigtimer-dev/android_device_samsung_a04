@@ -1,3 +1,4 @@
 vendor.samsung.hardware.hyper.ISehHyPer/default                                u:object_r:vendor_seh_hal_service:s0
 vendor.samsung.hardware.keymint.ISehKeyMintExtension/default                   u:object_r:vendor_seh_keymint_service:s0
+vendor.samsung.hardware.keymint.ISehKeyMintFactory/default                     u:object_r:vendor_seh_keymint_service:s0
 vendor.samsung.hardware.security.widevine.keyprov.ISehWidevineKeyProv/default  u:object_r:vendor_seh_hal_service:s0

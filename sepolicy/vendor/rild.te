@@ -2,6 +2,7 @@
 add_hwservice(rild, vendor_seh_radio_hwservice)
 allow rild vendor_umts_device:chr_file rw_file_perms;
 allow rild tun_device:chr_file rw_file_perms;
+allowxperm rild tun_device:chr_file ioctl { 0x54ca 0x54cb };
 allow rild self:tun_socket { create relabelfrom relabelto };
 allow rild vendor_data_file:file { getattr ioctl lock open read write };
 allow rild mnt_vendor_file:dir { add_name write };

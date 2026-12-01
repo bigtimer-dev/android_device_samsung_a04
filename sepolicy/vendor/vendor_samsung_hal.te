@@ -1,4 +1,4 @@
-# Domain for Samsung proprietary vendor HAL daemons (HyPer, DRK, Widevine keyprov, sysinput, secril_config_svc)
+# Domain for Samsung proprietary vendor HAL daemons (HyPer, DRK, Widevine keyprov, sysinput, secril_config_svc, wifiver_info)
 type vendor_samsung_hal, domain;
 type vendor_samsung_hal_exec, exec_type, vendor_file_type, file_type;
 
@@ -10,10 +10,15 @@ add_hwservice(vendor_samsung_hal, vendor_seh_hal_hwservice)
 add_service(vendor_samsung_hal, vendor_seh_hal_service)
 
 allow vendor_samsung_hal tee_device:chr_file { rw_file_perms map };
-allow vendor_samsung_hal efs_file:dir r_dir_perms;
-allow vendor_samsung_hal efs_file:file r_file_perms;
+allow vendor_samsung_hal efs_file:dir rw_dir_perms;
+allow vendor_samsung_hal efs_file:file rw_file_perms;
 allow vendor_samsung_hal mnt_vendor_file:dir rw_dir_perms;
 allow vendor_samsung_hal mnt_vendor_file:file create_file_perms;
 allow vendor_samsung_hal persist_data_file:dir r_dir_perms;
 allow vendor_samsung_hal persist_data_file:file r_file_perms;
+allow vendor_samsung_hal input_device:dir r_dir_perms;
+allow vendor_samsung_hal vendor_sysfs_gpu:file rw_file_perms;
 allow vendor_samsung_hal sysfs:file r_file_perms;
+
+get_prop(vendor_samsung_hal, hwservicemanager_prop)
+set_prop(vendor_samsung_hal, vendor_a04_radio_prop)

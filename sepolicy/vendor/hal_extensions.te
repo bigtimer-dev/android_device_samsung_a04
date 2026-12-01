@@ -6,8 +6,19 @@ add_hwservice(hal_power_default, vendor_seh_power_hwservice)
 add_hwservice(hal_wifi_default, vendor_seh_wifi_hwservice)
 add_hwservice(hal_wifi_supplicant_default, vendor_seh_wifi_supplicant_hwservice)
 
-# Samsung Health HAL battery gauge sysfs
+# Samsung Health HAL battery gauge sysfs, /efs/batt_cable_count, & optional ISehThermal lookup
 allow hal_health_default sysfs_batteryinfo:file r_file_perms;
+allow hal_health_default efs_file:dir rw_dir_perms;
+allow hal_health_default efs_file:file create_file_perms;
+allow hal_health_default vendor_seh_thermal_hwservice:hwservice_manager find;
+
+# Samsung Power / USB HALs power_supply & typec sysfs
+allow hal_power_default sysfs_batteryinfo:dir search;
+allow hal_usb_default sysfs_batteryinfo:dir search;
+allow hal_usb_default sysfs_usb_nonplat:dir r_dir_perms;
+
+# GNSS <-> mnld socket
+allow mnld hal_gnss_default:unix_dgram_socket sendto;
 
 # MTK Sensors HAL (/dev/hardwareinfo + proximity range prop)
 allow hal_sensors_default vendor_hwinfo_device:chr_file rw_file_perms;

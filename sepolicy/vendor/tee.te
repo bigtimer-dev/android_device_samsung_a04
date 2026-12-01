@@ -6,3 +6,4 @@ allow tee mnt_vendor_file:dir create_dir_perms;
 allow tee mnt_vendor_file:file create_file_perms;
 allow tee persist_data_file:dir rw_dir_perms;
 allow tee persist_data_file:file create_file_perms;
+set_prop(tee, vendor_a04_tee_prop)

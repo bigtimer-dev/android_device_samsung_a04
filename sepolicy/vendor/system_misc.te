@@ -16,3 +16,6 @@ allow init lk_block_device:lnk_file relabelto;
 
 # Thermal manager vendor thermal prop
 get_prop(thermal_manager, vendor_thermal_prop)
+
+# Vendor init setting ro.mtk_cam_stereo_camera_support from vendor.prop
+set_prop(vendor_init, vendor_a04_camera_prop)

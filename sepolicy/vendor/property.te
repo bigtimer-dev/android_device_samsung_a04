@@ -1,2 +1,4 @@
 vendor_internal_prop(vendor_a04_camera_prop)
 vendor_internal_prop(vendor_a04_bt_prop)
+vendor_internal_prop(vendor_a04_tee_prop)
+vendor_internal_prop(vendor_a04_radio_prop)
