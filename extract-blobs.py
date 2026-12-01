@@ -28,6 +28,9 @@ EXCLUDE_PATTERNS = [
     r"^vendor/etc/selinux(/|$)",
     r"^vendor/etc/vintf/manifest\.xml$",
     r"^vendor/etc/vintf/compatibility_matrix\.xml$",
+    r"^vendor/etc/(linker\.config\.pb|NOTICE\.xml\.gz|fs_config_dirs|fs_config_files|group|passwd)$",
+    r"^odm/etc/(build\.prop|NOTICE\.xml\.gz|fs_config_dirs|fs_config_files|group|passwd)$",
+    r"^odm/etc/selinux(/|$)",
     # Samsung OneUI overlays & test assets (replaced by clean LineageOS overlays)
     r"^vendor/overlay(/|$)",
     r"^vendor/app(/|$)",

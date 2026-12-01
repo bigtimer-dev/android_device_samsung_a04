@@ -123,7 +123,6 @@ vendor/bin/hw/vendor.samsung.hardware.wifi@2.0-service
 vendor/bin/hw/wpa_supplicant
 vendor/etc/AbnormalDisplayLog_dynamic.xml
 vendor/etc/AudioLog_dynamic.xml
-vendor/etc/NOTICE.xml.gz
 vendor/etc/VideoLog_dynamic.xml
 vendor/etc/a2dp_audio_policy_configuration.xml
 vendor/etc/a2dp_in_audio_policy_configuration.xml
@@ -159,15 +158,11 @@ vendor/etc/ecc_list_OP236.xml
 vendor/etc/ecc_list_preference.xml
 vendor/etc/factory.ini
 vendor/etc/floating_feature.xml
-vendor/etc/fs_config_dirs
-vendor/etc/fs_config_files
 vendor/etc/fstab.enableswap
 vendor/etc/fstab.ramplus
 vendor/etc/fstb.cfg
-vendor/etc/group
 vendor/etc/hearing_aid_audio_policy_configuration.xml
 vendor/etc/hqm_device.xml
-vendor/etc/linker.config.pb
 vendor/etc/media_codecs.xml
 vendor/etc/media_codecs_c2.xml
 vendor/etc/media_codecs_c2_sec.xml
@@ -185,7 +180,6 @@ vendor/etc/mtk_omx_core.cfg
 vendor/etc/mtk_platform_codecs_config.xml
 vendor/etc/mtu-conf.xml
 vendor/etc/partition_permission.sh
-vendor/etc/passwd
 vendor/etc/pdpcnt-conf.xml
 vendor/etc/plmn_delta.bin
 vendor/etc/plmn_delta_chn.bin
@@ -2775,15 +2769,6 @@ vendor/tee/driver/00000000-4d54-4b5f-4246-534d45647276
 vendor/tee/driver/00000000-4d54-4b5f-4246-564452323634
 vendor/tee/driver/00000000-4d54-4b5f-4246-57564e647276
 vendor/tee/driver/18d9f073-18a5-4ade-9def-875e07f7f293_
-odm/etc/NOTICE.xml.gz
-odm/etc/build.prop
-odm/etc/fs_config_dirs
-odm/etc/fs_config_files
-odm/etc/group
-odm/etc/passwd
-odm/etc/selinux/precompiled_sepolicy
-odm/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256
-odm/etc/selinux/precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256
 odm/etc/vintf/manifest_dsds.xml
 odm/etc/vintf/manifest_qsqs.xml
 odm/etc/vintf/manifest_ss.xml
