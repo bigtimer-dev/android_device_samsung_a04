@@ -13,3 +13,4 @@
 /sec_efs(/.*)?                                         u:object_r:efs_file:s0
 /prism(/.*)?                                           u:object_r:rootfs:s0
 /optics(/.*)?                                          u:object_r:rootfs:s0
+/spu(/.*)?                                             u:object_r:rootfs:s0
