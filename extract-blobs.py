@@ -44,6 +44,8 @@ EXCLUDE_PATTERNS = [
     # Stock recovery auto-reflash script
     r"^vendor/etc/init/vendor_flash_recovery\.rc$",
     r"^vendor/bin/install-recovery\.sh$",
+    # MTK factory/meta test-only init scripts (contain deprecated/non-AOSP keywords)
+    r"^vendor/etc/init/hw/(factory|meta)_init.*\.rc$",
     # Standard AOSP vendor shell/utilities built natively by LineageOS
     r"^vendor/bin/(toybox_vendor|toolbox|sh|awk|dumpsys|logwrapper|vndservice|vndservicemanager|boringssl_self_test32|boringssl_self_test64|checkpoint_gc|iw|ip|iptables|ip6tables)$",
     r"^vendor/etc/init/(vndservicemanager|boringssl_self_test)\.rc$",
@@ -118,6 +120,17 @@ def main():
                 dst_f = prop_root / rel
                 dst_f.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src_f, dst_f, follow_symlinks=True)
+                # Sanitize proprietary HIDL/AIDL `interface` lines rejected by host_init_verifier
+                if rel.startswith("vendor/etc/init/") and rel.endswith(".rc"):
+                    txt = dst_f.read_text(errors="replace")
+                    new_txt = re.sub(
+                        r"^(\s*interface\s+(?:aidl\s+)?(?:vendor\.samsung\.|vendor\.mediatek\.hardware\.(?:composer_ext|apmonitor|dmc|log|mdmonitor|aee|atci))\S+.*)$",
+                        r"# [host_init_verifier] \1",
+                        txt,
+                        flags=re.MULTILINE,
+                    )
+                    if new_txt != txt:
+                        dst_f.write_text(new_txt)
                 kept_files.append(rel)
 
     # Partition files into:
