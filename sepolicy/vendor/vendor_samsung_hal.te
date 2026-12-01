@@ -17,8 +17,11 @@ allow vendor_samsung_hal mnt_vendor_file:file create_file_perms;
 allow vendor_samsung_hal persist_data_file:dir r_dir_perms;
 allow vendor_samsung_hal persist_data_file:file r_file_perms;
 allow vendor_samsung_hal input_device:dir r_dir_perms;
+allow vendor_samsung_hal vendor_sysfs_gpu:dir search;
 allow vendor_samsung_hal vendor_sysfs_gpu:file rw_file_perms;
+allow vendor_samsung_hal vendor_data_file:file rw_file_perms;
 allow vendor_samsung_hal sysfs:file r_file_perms;
 
 get_prop(vendor_samsung_hal, hwservicemanager_prop)
+get_prop(vendor_samsung_hal, vendor_a04_bt_prop)
 set_prop(vendor_samsung_hal, vendor_a04_radio_prop)

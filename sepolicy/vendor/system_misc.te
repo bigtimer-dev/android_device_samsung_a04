@@ -10,9 +10,10 @@ allow kernel efs_file:dir search;
 allow kernel efs_file:file r_file_perms;
 allow kernel sysfs_headset:file r_file_perms;
 
-# Init mounton /efs & lk symlink relabel
+# Init mounton /efs, lk symlink relabel, & musb_hdrc USB pull-up (init.a04.usb.rc)
 allow init efs_file:dir mounton;
 allow init lk_block_device:lnk_file relabelto;
+allow { init vendor_init } sysfs_usb_nonplat:file w_file_perms;
 
 # Thermal manager vendor thermal prop
 get_prop(thermal_manager, vendor_thermal_prop)

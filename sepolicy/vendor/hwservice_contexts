@@ -3,6 +3,7 @@ vendor.samsung.hardware.gnss::ISehGnss                                       u:o
 vendor.samsung.hardware.health::ISehHealth                                   u:object_r:vendor_seh_health_hwservice:s0
 vendor.samsung.hardware.miscpower::ISehMiscPower                             u:object_r:vendor_seh_power_hwservice:s0
 vendor.samsung.hardware.radio::ISehRadio                                     u:object_r:vendor_seh_radio_hwservice:s0
+vendor.samsung.hardware.radio.bridge::ISehBridge                             u:object_r:vendor_seh_radio_hwservice:s0
 vendor.samsung.hardware.radio.channel::ISehChannel                           u:object_r:vendor_seh_radio_hwservice:s0
 vendor.samsung.hardware.security.drk::ISehDrk                                u:object_r:vendor_seh_hal_hwservice:s0
 vendor.samsung.hardware.sysinput::ISehSysInputDev                            u:object_r:vendor_seh_hal_hwservice:s0
