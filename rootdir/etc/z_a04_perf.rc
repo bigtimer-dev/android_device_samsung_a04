@@ -1,0 +1,24 @@
+# Samsung Galaxy A04 (MT6765 / PowerVR GE8320) UI smoothness & ZRAM tuning
+# Prefixed z_ so init parses this after AOSP's rild.rc for the override below.
+
+# Disable AOSP's duplicate vendor.ril-daemon (rild.rc); Samsung's
+# vendor.samsung.rilchip.mediatek.rc starts ril-daemon (/vendor/bin/hw/rild).
+service vendor.ril-daemon /vendor/bin/hw/rild
+    override
+    class main
+    user radio
+    group radio
+    disabled
+
+on property:sys.boot_completed=1
+    # Avoid decompressing 8 pages per ZRAM swap-in (default page-cluster=3)
+    write /proc/sys/vm/page-cluster 0
+    write /proc/sys/vm/swappiness 80
+
+    # Place foreground UI threads promptly on idle 2.3 GHz cores
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/top-app/schedtune.uclamp.min 10
+
+    # Allow PowerVR GE8320 GED to boost cleanly to 680 MHz during animations
+    write /sys/module/ged/parameters/boost_gpu_enable 1
+    write /sys/module/ged/parameters/boost_extra 1

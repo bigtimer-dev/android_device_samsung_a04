@@ -48,11 +48,12 @@ PRODUCT_PACKAGES += \
     libuti32_symlink64 \
     vndservicemanager
 
-# Rootdir (custom fstab overriding stock + MTK musb_hdrc USB init)
+# Rootdir (custom fstab overriding stock + MTK musb_hdrc USB init + UI/ZRAM perf tuning)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6765:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6765 \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6765:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6765 \
-    $(LOCAL_PATH)/rootdir/etc/init.a04.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.a04.usb.rc
+    $(LOCAL_PATH)/rootdir/etc/init.a04.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.a04.usb.rc \
+    $(LOCAL_PATH)/rootdir/etc/z_a04_perf.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/z_a04_perf.rc
 
 # Touch firmwares in Lineage Recovery ramdisk
 PRODUCT_COPY_FILES += \

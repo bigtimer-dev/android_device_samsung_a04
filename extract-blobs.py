@@ -50,8 +50,8 @@ EXCLUDE_PATTERNS = [
     # MTK factory/meta test-only init scripts (contain deprecated/non-AOSP keywords)
     r"^vendor/etc/init/hw/(factory|meta)_init.*\.rc$",
     # Crash-looping / redundant vendor services disabled during bring-up
-    # (Samsung software C2 conflicts with AOSP media.swcodec; AEE/emservice/PQ not needed)
-    r"^vendor/etc/init/(aee_aedv|aee_aedv64|emservice|samsung\.software\.media\.c2@1\.0-service|vendor\.mediatek\.hardware\.pq@2\.2-service)\.rc$",
+    # (Samsung software C2 conflicts with AOSP media.swcodec; AEE/emservice/PQ/factoryInterface not needed)
+    r"^vendor/etc/init/(aee_aedv|aee_aedv64|emservice|factorybsp_service_mtk|samsung\.software\.media\.c2@1\.0-service|vendor\.mediatek\.hardware\.pq@2\.2-service)\.rc$",
     r"^vendor/etc/vintf/manifest/sec_c2_manifest_default0_1_2\.xml$",
     # Standard AOSP vendor shell/utilities built natively by LineageOS
     r"^vendor/bin/(toybox_vendor|toolbox|sh|awk|dumpsys|logwrapper|vndservice|vndservicemanager|boringssl_self_test32|boringssl_self_test64|checkpoint_gc|iw|ip|iptables|ip6tables)$",

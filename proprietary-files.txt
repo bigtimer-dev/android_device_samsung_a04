@@ -1259,7 +1259,6 @@ vendor/etc/init/camerahalserver.rc
 vendor/etc/init/chipinfo_init.rc
 vendor/etc/init/dmc_core.rc
 vendor/etc/init/factorybsp_service.rc
-vendor/etc/init/factorybsp_service_mtk.rc
 vendor/etc/init/fuelgauged_init.rc
 vendor/etc/init/fuelgauged_nvram_init.rc
 vendor/etc/init/hostapd.android.rc
