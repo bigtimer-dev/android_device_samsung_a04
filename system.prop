@@ -19,3 +19,6 @@ persist.dbg.wfc_avail_ovr=1
 ro.lmk.use_psi=true
 ro.lmk.psi_partial_stall_ms=70
 ro.lmk.psi_complete_stall_ms=700
+
+# Bring-up USB debugging default
+persist.sys.usb.config=mtp,adb

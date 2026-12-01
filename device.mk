@@ -37,18 +37,20 @@ PRODUCT_PACKAGES += \
     tinymix \
     MtkInCallService
 
-# VNDK / HIDL base libraries for vendor SDK 31 blobs
+# VNDK / HIDL base libraries & vndservicemanager for vendor SDK 31 blobs
 PRODUCT_PACKAGES += \
     libhidltransport \
     libhidltransport.vendor \
     libhwbinder \
     libhwbinder.vendor \
-    libutils-v32
+    libutils-v32 \
+    vndservicemanager
 
-# Rootdir (custom fstab overriding stock)
+# Rootdir (custom fstab overriding stock + MTK musb_hdrc USB init)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6765:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6765 \
-    $(LOCAL_PATH)/rootdir/etc/fstab.mt6765:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6765
+    $(LOCAL_PATH)/rootdir/etc/fstab.mt6765:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6765 \
+    $(LOCAL_PATH)/rootdir/etc/init.a04.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.a04.usb.rc
 
 # Touch firmwares in Lineage Recovery ramdisk
 PRODUCT_COPY_FILES += \

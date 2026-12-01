@@ -1,14 +1,73 @@
-# Platform
+# Platform & Init (CRITICAL: ro.vendor.rc unlocks init.modem.rc -> vold.post_fs_data_done)
 ro.board.platform=mt6765
 ro.hardware=mt6765
+ro.vendor.mediatek.platform=MT6765
+ro.vendor.rc=/vendor/etc/init/hw/
+ro.vendor.init.sensor.rc=init.sensor_1_0.rc
+ro.vendor.mtk_emmc_support=1
+ro.vendor.mtk_fast_charging_support=1
+ro.vendor.mtk.sensor.support=yes
+ro.vendor.aee.convert64=0
+ro.vendor.have_aeev_feature=1
+ro.vendor.mtk_config_max_dram_size=0x800000000
+
+# Graphics & Display (PowerVR GE8320 + MTK HWC 2.1 — SkiaGL required for GE8320)
 ro.hardware.egl=meow
 ro.hardware.hwcomposer=mtk_common
+ro.vendor.composer_version=2.1
 ro.opengles.version=196610
+ro.hwui.use_vulkan=false
+debug.renderengine.backend=skiagl
+debug.sf.disable_backpressure=1
+ro.surface_flinger.enable_frame_rate_override=false
+ro.surface_flinger.has_HDR_display=false
+ro.surface_flinger.primary_display_orientation=ORIENTATION_0
+ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
+ro.surface_flinger.max_frame_buffer_acquired_buffers=3
+ro.sf.lcd_density=300
+ro.minui.pixel_format=RGBX_8888
+
+# MTK PQ / AAL
+ro.vendor.mtk_pq_support=2
+ro.vendor.mtk_pq_color_mode=1
+ro.vendor.mtk_aal_support=1
+ro.vendor.pq.mtk_aal_support=1
+ro.vendor.pq.mtk_disp_color_support=1
+ro.vendor.pq.mtk_disp_ccorr_support=1
+ro.vendor.pq.mtk_disp_gamma_support=1
+ro.vendor.pq.mtk_backlight_smooth_support=1
+ro.vendor.pq.mtk_dc_support=1
+ro.vendor.pq.mtk_caltm_support=1
+ro.vendor.pq.mtk_mdp_ccorr_support=1
+
+# TEE / DRM / Crypto (Samsung Teegris v4 + FBE v2)
+ro.vendor.mtk_teegris_tee_support=1
+ro.vendor.mtk_tee_gp_support=1
+ro.hardware.kmsetkey=trustonic
+ro.vendor.mtk_widevine_drm_l1_support=1
+ro.vendor.mtk_sec_video_path_support=1
+drm.service.enabled=true
+ro.crypto.volume.filenames_mode=aes-256-cts
+ro.crypto.metadata_init_delete_all_keys.enabled=false
+
+# Storage
+external_storage.projid.enabled=1
+external_storage.casefold.enabled=1
+external_storage.sdcardfs.enabled=0
+
+# Media / Audio
+media.c2.dmabuf.padding=3072
+vendor.mtk.vdec.waitkeyframeforplay=9
+ro.vendor.mtk_besloudness_support=1
+ro.vendor.mtk_audio_tuning_tool_ver=V2.2
 
 # Camera (HI5021Q + MTK ISP)
 ro.vendor.mtk_camera_app_version=3
 ro.vendor.camera3.zsl.default=260
 ro.vendor.camera.isp.support.colorspace=0
+ro.vendor.mtk_zsdhdr_support=1
+ro.vendor.mtk_slow_motion_support=1
+ro.mtk_cam_stereo_camera_support=1
 vendor.camera.mdp.cz.enable=1
 vendor.camera.mdp.dre.enable=0
 persist.vendor.camera3.pipeline.bufnum.min.high_ram.imgo=7
@@ -18,6 +77,62 @@ persist.vendor.camera3.pipeline.bufnum.min.high_ram.rrzo=7
 persist.vendor.camera3.pipeline.bufnum.min.low_ram.rrzo=6
 persist.vendor.camera3.pipeline.bufnum.base.rrzo=4
 persist.vendor.camera3.pipeline.bufnum.min.high_ram.lcso=7
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.lcso=6
+persist.vendor.camera3.pipeline.bufnum.base.lcso=4
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.rsso=7
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.rsso=6
+persist.vendor.camera3.pipeline.bufnum.base.rsso=5
+persist.vendor.camera3.pipeline.bufnum.min.high_ram.fdyuv=5
+persist.vendor.camera3.pipeline.bufnum.min.low_ram.fdyuv=5
+
+# Connsys (MT6631 Wi-Fi gen4m, BT connac1x, GPS, FM)
+ro.vendor.wlan.gen=gen4m
+ro.vendor.wlan.chrdev=wmt_chrdev_wifi
+ro.vendor.wifi.sap.interface=swlan0
+ro.vendor.wifi.sap.concurrent.iface=ap1
+ro.vendor.bt.platform=connac1x
+ro.vendor.mtk.bt_sap_enable=true
+ro.vendor.gps.chrdev=gps_drv
+ro.vendor.mtk_gps_support=1
+ro.vendor.fm.platform=mt6631
+persist.vendor.connsys.fm_chipid=mt6631
+persist.vendor.connsys.chipid=-1
+persist.vendor.connsys.patch.version=-1
+persist.vendor.connsys.dynamic.dump=0
+vendor.connsys.driver.ready=no
+
+# Modem / RIL / IMS
+ro.radio.noril=no
+ro.vendor.sec.radio.def_network=9
+ro.telephony.default_cdma_sub=0
+ro.vendor.num_md_protocol=2
+ro.vendor.mtk_ril_mode=c6m_1rild
+ro.vendor.md_prop_ver=1
+ro.vendor.mtk_single_bin_modem_support=1
+ro.vendor.mtk_protocol1_rat_config=Lf/Lt/W/G
+ro.vendor.mtk_ps1_rat=Lf/Lt/W/G
+ro.vendor.mtk_lte_support=1
+ro.vendor.mtk_c2k_lte_mode=0
+ro.vendor.mtk_eccci_c2k=1
+persist.vendor.radio.mtk_ps2_rat=L/W/G
+persist.vendor.radio.mtk_ps3_rat=G
+ro.vendor.mtk_sim_switch_policy=2
+ro.vendor.mtk_sim_hot_swap_common_slot=1
+ro.vendor.mtk_sim_card_onoff=3
+ro.vendor.mtk_rild_read_imsi=1
+ro.vendor.mtk_md_world_mode_support=1
+ro.vendor.mtk_world_phone_policy=0
+ro.vendor.epdg.support=true
+ro.vendor.mtk_data_config=1
+ro.vendor.md_auto_setup_ims=1
+persist.vendor.mims_support=2
+persist.vendor.ims_support=1
+persist.vendor.mtk_dynamic_ims_switch=1
+persist.vendor.mtk_wfc_support=1
+persist.vendor.volte_support=1
+persist.vendor.mtk.volte.enable=1
+persist.vendor.vilte_support=1
+persist.vendor.viwifi_support=1
 
 # USB
 vendor.usb.controller=musb-hdrc

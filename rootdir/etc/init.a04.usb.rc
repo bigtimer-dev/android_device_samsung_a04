@@ -1,0 +1,15 @@
+# Samsung Galaxy A04 (MT6765 / musb_hdrc) USB initialization for AOSP/LineageOS
+# Stock init.mt6765.usb.rc leaves kernel_init_done commented out because OneUI
+# toggles it via Samsung usb_notify_layer; enable UDC pull-up explicitly here.
+
+on early-init
+    write /sys/module/musb_hdrc/parameters/kernel_init_done 1
+    write /sys/class/udc/musb-hdrc/device/cmode 1
+
+on post-fs
+    write /sys/module/musb_hdrc/parameters/kernel_init_done 1
+    write /sys/class/udc/musb-hdrc/device/cmode 1
+
+on boot
+    write /sys/module/musb_hdrc/parameters/kernel_init_done 1
+    write /sys/class/udc/musb-hdrc/device/cmode 1
