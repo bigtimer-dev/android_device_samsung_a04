@@ -39,6 +39,11 @@ EXCLUDE_PATTERNS = [
     # Stock recovery auto-reflash script
     r"^vendor/etc/init/vendor_flash_recovery\.rc$",
     r"^vendor/bin/install-recovery\.sh$",
+    # Standard AOSP vendor shell/utilities built natively by LineageOS
+    r"^vendor/bin/(toybox_vendor|toolbox|sh|awk|dumpsys|logwrapper|vndservice|vndservicemanager|boringssl_self_test32|boringssl_self_test64|checkpoint_gc|iw|ip|iptables|ip6tables)$",
+    r"^vendor/etc/init/(vndservicemanager|boringssl_self_test)\.rc$",
+    # Glob characters disallowed by Soong
+    r"[\[\]\*\?\{\}]",
 ]
 
 EXCLUDE_RE = [re.compile(p) for p in EXCLUDE_PATTERNS]
@@ -82,8 +87,18 @@ def main():
                     excluded_count += 1
                     continue
                 if src_f.is_symlink():
-                    # Copy symlink target if regular file, or skip dangling symlinks
-                    if not src_f.exists():
+                    target = os.readlink(src_f)
+                    if target in ("toybox_vendor", "toolbox"):
+                        excluded_count += 1
+                        continue
+                    # Resolve /vendor/... or /odm/... absolute symlinks relative to src_root
+                    if target.startswith("/"):
+                        resolved = src_root / target.lstrip("/")
+                        if not resolved.exists() or resolved.is_dir():
+                            excluded_count += 1
+                            continue
+                        src_f = resolved
+                    elif not src_f.exists() or src_f.is_dir():
                         excluded_count += 1
                         continue
                 dst_f = prop_root / rel
