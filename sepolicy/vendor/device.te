@@ -1,0 +1,2 @@
+# Samsung EFS / SEC_EFS block device type
+type efs_block_device, dev_type;
