@@ -464,19 +464,43 @@ def main():
         bp_lines.append("}")
         bp_lines.append("")
 
-    for (subdir, stem), arches in sorted(shared_libs.items()):
-        # Ensure unique Soong module name within namespace even if same stem exists in subdirs
-        if subdir:
-            mod_name = sanitize_mod_name(f"a04_{subdir.replace('/', '_')}_{stem}")
-        else:
-            mod_name = sanitize_mod_name(f"a04_{stem}")
+    # Modules that must win install-path collisions against AOSP source modules in
+    # installs-lineage_a04.mk (Soong emits modules alphabetically, so z_a04_* sorts
+    # last and overrides AOSP's stub/newer ABI modules in out/target/product/a04/vendor).
+    WIN_OVERRIDES_64 = {
+        "android.hardware.security.keymint-V1-ndk_platform",
+        "android.hardware.security.secureclock-V1-ndk_platform",
+        "android.hardware.security.sharedsecret-V1-ndk_platform",
+        "lib_android_keymaster_keymint_utils",
+        "libcurl",
+        "libkeymaster4_1support",
+        "libkeymaster4support",
+        "libkeymaster_messages",
+        "libkeymaster_portable",
+        "libkeymint",
+        "libpuresoftkeymasterdevice",
+        "libwifi-hal",
+    }
+    WIN_OVERRIDES_32 = {
+        "libstagefright_omx",
+        "libstagefright_omx_utils",
+        "libstagefright_softomx",
+        "libstagefright_softomx_plugin",
+        "libstagefright_xmlparser",
+    }
+    WIN_OVERRIDES_VINTF = {
+        "android.hardware.wifi.hostapd.xml",
+        "android.hardware.wifi.supplicant.xml",
+    }
+
+    def emit_shared_lib(mod_name, stem, subdir, arch_map):
         while mod_name in used_mod_names:
             mod_name += "_dup"
         used_mod_names.add(mod_name)
         packages.append(mod_name)
 
-        has32 = "32" in arches
-        has64 = "64" in arches
+        has32 = "32" in arch_map
+        has64 = "64" in arch_map
         multilib = "both" if (has32 and has64) else ("64" if has64 else "32")
 
         bp_lines.append("cc_prebuilt_library_shared {")
@@ -489,11 +513,11 @@ def main():
         bp_lines.append("    target: {")
         if has32:
             bp_lines.append("        android_arm: {")
-            bp_lines.append(f'            srcs: ["proprietary/{arches["32"]}"],')
+            bp_lines.append(f'            srcs: ["proprietary/{arch_map["32"]}"],')
             bp_lines.append("        },")
         if has64:
             bp_lines.append("        android_arm64: {")
-            bp_lines.append(f'            srcs: ["proprietary/{arches["64"]}"],')
+            bp_lines.append(f'            srcs: ["proprietary/{arch_map["64"]}"],')
             bp_lines.append("        },")
         bp_lines.append("    },")
         bp_lines.append(f'    compile_multilib: "{multilib}",')
@@ -505,9 +529,31 @@ def main():
         bp_lines.append("}")
         bp_lines.append("")
 
+    for (subdir, stem), arches in sorted(shared_libs.items()):
+        win64 = (not subdir) and (stem in WIN_OVERRIDES_64) and ("64" in arches)
+        win32 = (not subdir) and (stem in WIN_OVERRIDES_32) and ("32" in arches)
+        if win64 or win32:
+            if win64:
+                emit_shared_lib(sanitize_mod_name(f"z_a04_{stem}_64"), stem, subdir, {"64": arches["64"]})
+                if "32" in arches and not win32:
+                    emit_shared_lib(sanitize_mod_name(f"a04_{stem}_32"), stem, subdir, {"32": arches["32"]})
+            if win32:
+                emit_shared_lib(sanitize_mod_name(f"z_a04_{stem}_32"), stem, subdir, {"32": arches["32"]})
+                if "64" in arches and not win64:
+                    emit_shared_lib(sanitize_mod_name(f"a04_{stem}_64"), stem, subdir, {"64": arches["64"]})
+            continue
+
+        # Ensure unique Soong module name within namespace even if same stem exists in subdirs
+        if subdir:
+            mod_name = sanitize_mod_name(f"a04_{subdir.replace('/', '_')}_{stem}")
+        else:
+            mod_name = sanitize_mod_name(f"a04_{stem}")
+        emit_shared_lib(mod_name, stem, subdir, arches)
+
     for rel in sorted(vintf_fragments):
         fname = os.path.basename(rel)
-        mod_name = sanitize_mod_name(f"a04_vintf_{fname}")
+        prefix = "z_a04_vintf_" if fname in WIN_OVERRIDES_VINTF else "a04_vintf_"
+        mod_name = sanitize_mod_name(f"{prefix}{fname}")
         while mod_name in used_mod_names:
             mod_name += "_dup"
         used_mod_names.add(mod_name)
