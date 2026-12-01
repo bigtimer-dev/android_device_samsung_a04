@@ -4,6 +4,8 @@ ro.mtk_cam_stereo_camera_support     u:object_r:vendor_a04_camera_prop:s0
 vendor.bluetooth_fw_ver              u:object_r:vendor_a04_bt_prop:s0
 vendor.wifi_fw_ver                   u:object_r:vendor_a04_bt_prop:s0
 vendor.tzdaemon                      u:object_r:vendor_a04_tee_prop:s0
-vendor.secureos.tzdaemon.version     u:object_r:vendor_a04_tee_prop:s0
+vendor.tzts_daemon                   u:object_r:vendor_a04_tee_prop:s0
+vendor.TEEGRIS.loaded                u:object_r:vendor_a04_tee_prop:s0
+vendor.secureos.                     u:object_r:vendor_a04_tee_prop:s0
 ro.vendor.multisim.simslotcount      u:object_r:vendor_a04_radio_prop:s0
-ro.vendor.radio.default_network_by   u:object_r:vendor_a04_radio_prop:s0
+ro.vendor.radio.default_network      u:object_r:vendor_a04_radio_prop:s0
