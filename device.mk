@@ -6,6 +6,11 @@
 
 LOCAL_PATH := device/samsung/a04
 
+# Soong namespaces
+PRODUCT_SOONG_NAMESPACES += \
+    $(LOCAL_PATH) \
+    hardware/mediatek
+
 # Shipping API level (launched with Android 12 / API 31)
 PRODUCT_SHIPPING_API_LEVEL := 31
 PRODUCT_TARGET_VNDK_VERSION := 31
