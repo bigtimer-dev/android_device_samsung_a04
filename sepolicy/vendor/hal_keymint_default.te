@@ -1,0 +1,9 @@
+# Samsung KeyMint + Gatekeeper Teegris access & DAK/GAK attestation keys
+allow hal_keymint_default tee_device:chr_file { rw_file_perms map };
+allow hal_keymint_default efs_file:dir search;
+allow hal_keymint_default efs_file:file r_file_perms;
+allow hal_keymint_default mnt_vendor_file:dir r_dir_perms;
+allow hal_keymint_default mnt_vendor_file:file r_file_perms;
+add_service(hal_keymint_default, vendor_seh_keymint_service)
+
+allow hal_gatekeeper_default tee_device:chr_file { rw_file_perms map };

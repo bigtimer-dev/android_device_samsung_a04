@@ -1,0 +1,8 @@
+# MTK Camera HAL
+allow mtk_hal_camera persist_data_file:dir { add_name search write };
+dontaudit mtk_hal_camera hal_configstore_ISurfaceFlingerConfigs:hwservice_manager find;
+get_prop(mtk_hal_camera, vendor_persist_camera_prop)
+set_prop(mtk_hal_camera, vendor_a04_camera_prop)
+
+# MTK WMT launcher Bluetooth FW version property
+set_prop(mtk_wmt_launcher, vendor_a04_bt_prop)

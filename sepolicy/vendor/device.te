@@ -1,2 +1,6 @@
 # Samsung EFS / SEC_EFS block device type
 type efs_block_device, dev_type;
+
+# Samsung hardwareinfo & UMTS modem IPC character devices
+type vendor_hwinfo_device, dev_type;
+type vendor_umts_device, dev_type;

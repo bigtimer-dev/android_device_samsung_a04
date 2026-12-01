@@ -1,0 +1,18 @@
+# Filesystem check on /efs & /sec_efs
+allow fsck efs_block_device:blk_file rw_file_perms;
+
+# Fuel gauge NVRAM DT firmware check
+allow fuelgauged_nvram sysfs_dt_firmware_android:dir search;
+allow fuelgauged_nvram sysfs_dt_firmware_android:file r_file_perms;
+
+# Kernel mtk_wmtd_worker Wi-Fi MAC (.mac.info in /efs) & headset sysfs
+allow kernel efs_file:dir search;
+allow kernel efs_file:file r_file_perms;
+allow kernel sysfs_headset:file r_file_perms;
+
+# Init mounton /efs & lk symlink relabel
+allow init efs_file:dir mounton;
+allow init lk_block_device:lnk_file relabelto;
+
+# Thermal manager vendor thermal prop
+get_prop(thermal_manager, vendor_thermal_prop)

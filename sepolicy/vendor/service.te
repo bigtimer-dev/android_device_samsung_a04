@@ -1,0 +1,3 @@
+# Samsung AIDL extension services (1 type per owning HAL domain for AOSP add_service neverallows)
+type vendor_seh_keymint_service, hal_service_type, service_manager_type;
+type vendor_seh_hal_service, hal_service_type, service_manager_type;

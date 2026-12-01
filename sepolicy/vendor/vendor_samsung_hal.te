@@ -1,0 +1,19 @@
+# Domain for Samsung proprietary vendor HAL daemons (HyPer, DRK, Widevine keyprov, sysinput, secril_config_svc)
+type vendor_samsung_hal, domain;
+type vendor_samsung_hal_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(vendor_samsung_hal)
+hwbinder_use(vendor_samsung_hal)
+binder_use(vendor_samsung_hal)
+
+add_hwservice(vendor_samsung_hal, vendor_seh_hal_hwservice)
+add_service(vendor_samsung_hal, vendor_seh_hal_service)
+
+allow vendor_samsung_hal tee_device:chr_file { rw_file_perms map };
+allow vendor_samsung_hal efs_file:dir r_dir_perms;
+allow vendor_samsung_hal efs_file:file r_file_perms;
+allow vendor_samsung_hal mnt_vendor_file:dir rw_dir_perms;
+allow vendor_samsung_hal mnt_vendor_file:file create_file_perms;
+allow vendor_samsung_hal persist_data_file:dir r_dir_perms;
+allow vendor_samsung_hal persist_data_file:file r_file_perms;
+allow vendor_samsung_hal sysfs:file r_file_perms;

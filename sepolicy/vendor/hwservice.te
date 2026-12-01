@@ -1,0 +1,9 @@
+# Samsung HIDL extension hwservices (1 type per owning HAL domain for AOSP add_hwservice neverallows)
+type vendor_seh_audio_hwservice, hwservice_manager_type;
+type vendor_seh_gnss_hwservice, hwservice_manager_type;
+type vendor_seh_health_hwservice, hwservice_manager_type;
+type vendor_seh_power_hwservice, hwservice_manager_type;
+type vendor_seh_radio_hwservice, hwservice_manager_type;
+type vendor_seh_wifi_hwservice, hwservice_manager_type;
+type vendor_seh_wifi_supplicant_hwservice, hwservice_manager_type;
+type vendor_seh_hal_hwservice, hwservice_manager_type;

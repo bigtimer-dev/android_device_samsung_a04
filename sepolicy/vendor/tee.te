@@ -1,0 +1,8 @@
+# Samsung Teegris TEE (tzdaemon / tzts_daemon)
+allow tee tee_device:chr_file { rw_file_perms map };
+allow tee efs_file:dir rw_dir_perms;
+allow tee efs_file:file create_file_perms;
+allow tee mnt_vendor_file:dir create_dir_perms;
+allow tee mnt_vendor_file:file create_file_perms;
+allow tee persist_data_file:dir rw_dir_perms;
+allow tee persist_data_file:file create_file_perms;
